@@ -1,307 +1,335 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Flashcard Pro — SRS thông minh</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.2/mammoth.browser.min.js"></script>
-<link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('bari_theme');
+        if (!t) {
+          var raw = localStorage.getItem('flashcardPro_v2');
+          if (raw) {
+            var p = JSON.parse(raw);
+            if (p && p.settings && typeof p.settings.dark === 'boolean') {
+              t = p.settings.dark ? 'dark' : 'light';
+            }
+          }
+        }
+        var m = document.querySelector('meta[name="color-scheme"]');
+        if (t === 'dark' || t === 'light') {
+          if (m) m.content = t;
+          document.documentElement.dataset.theme = t;
+        } else {
+          var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <title>Flashcard Pro — FSRS-5 Thông Minh</title>
+  <meta name="description" content="Ứng dụng học từ vựng Flashcard Pro chuẩn thuật toán FSRS-5 thích ứng trí nhớ, 4 chế độ học (Lật 3D, Trắc nghiệm, Gõ đáp án, Ghép cặp), Heatmap 90 ngày và chạy Offline.">
+  <meta property="og:title" content="Flashcard Pro — FSRS-5 Thông Minh">
+  <meta property="og:description" content="Học thẻ thông minh chuẩn FSRS-5: Lật 3D, Trắc nghiệm, Gõ đáp án, Ghép cặp siêu tốc, Import DOCX/CSV/JSON.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="vi_VN">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236366f1'/%3E%3Cpath d='M36 12 18 36h13l-3 16 18-24H33l3-16z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <!-- Hub Pill Navigation -->
-  <a href="../in4/index.html" class="hub-pill" title="Về trang cá nhân (in4)"><i class="fas fa-arrow-left"></i> <span>in4</span></a>
+  <a href="#studyPanel" class="skip-link">Bỏ qua tới khu vực học</a>
 
-
-<div class="app">
-  <header class="app-header">
-    <div class="brand">
-      <div class="brand-logo"><i class="fas fa-bolt"></i></div>
-      <div class="brand-txt">
-        <h1>Flashcard Pro</h1>
-        <p>SRS · 3 chế độ học · Đa bộ thẻ</p>
+  <div class="app">
+    <header class="app-header">
+      <div class="header-left">
+        <a href="../in4/index.html" id="hubBackLink" class="hub-pill" title="Về trang cá nhân (in4)">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          <span>in4</span>
+        </a>
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          </div>
+          <div class="brand-txt">
+            <h1>Flashcard Pro</h1>
+            <p>FSRS-5 · 4 chế độ học · Offline PWA</p>
+          </div>
+        </div>
       </div>
-    </div>
-    <div class="header-tools">
-      <select class="deck-select" id="deckSelect" title="Chọn bộ thẻ"></select>
-      <button class="icon-btn" id="btnDecks" title="Quản lý bộ thẻ">
-        <i class="fas fa-layer-group"></i>
-      </button>
-      <button class="icon-btn" id="btnStats" title="Thống kê">
-        <i class="fas fa-chart-simple"></i>
-      </button>
-      <button class="icon-btn" id="btnHelp" title="Trợ giúp (?)">
-        <i class="fas fa-question"></i>
-      </button>
-      <button class="icon-btn" id="btnTheme" title="Đổi sáng/tối">
-        <i class="fas fa-moon" id="themeIcon"></i>
-      </button>
-      <button class="icon-btn" id="btnMobileMenu" title="Mở danh sách thẻ" style="display:none">
-        <i class="fas fa-bars"></i>
-      </button>
-    </div>
-  </header>
 
-  <aside class="sidebar" id="sidebar">
-    <div class="sb-section">
-      <div class="sb-title">Thao tác nhanh</div>
-      <div class="quick-actions">
-        <button class="qa-btn" id="btnImport">
-          <i class="fas fa-file-import"></i> Import file
-        </button>
-        <button class="qa-btn" id="btnExport">
-          <i class="fas fa-file-export"></i> Export
-        </button>
-      </div>
-    </div>
+      <div class="header-tools">
+        <label class="sr-only" for="deckSelect">Chọn bộ thẻ</label>
+        <select class="deck-select" id="deckSelect" title="Chọn bộ thẻ"></select>
 
-    <div class="sb-section">
-      <div class="sb-title">Thêm thẻ mới</div>
-      <div class="add-card-form">
-        <input type="text" class="field-mini" id="addFront" placeholder="Mặt trước (từ / câu hỏi)">
-        <input type="text" class="field-mini" id="addBack" placeholder="Mặt sau (nghĩa / đáp án)">
-        <button class="btn btn-primary" id="btnAddCard" style="width:100%">
-          <i class="fas fa-plus"></i> Thêm thẻ
+        <button type="button" class="icon-btn" id="btnDecks" title="Quản lý bộ thẻ" aria-label="Quản lý bộ thẻ">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        </button>
+
+        <button type="button" class="icon-btn" id="btnStats" title="Thống kê & Heatmap" aria-label="Thống kê và bản đồ hoạt động">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </button>
+
+        <button type="button" class="icon-btn" id="btnHelp" title="Trợ giúp & Phím tắt (?)" aria-label="Trợ giúp và phím tắt">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </button>
+
+        <button type="button" class="icon-btn" id="btnTheme" title="Đổi giao diện Sáng/Tối" aria-label="Đổi giao diện sáng tối" aria-pressed="false">
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="icon-sun" hidden viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+
+        <button type="button" class="icon-btn mobile-only-btn" id="btnMobileMenu" title="Mở danh sách thẻ" aria-label="Mở danh sách thẻ">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
       </div>
-    </div>
+    </header>
 
-    <div class="sb-section">
-      <div class="sb-title">
-        Danh sách thẻ
-        <span class="count" id="cardCount">0</span>
-      </div>
-      <div class="search-box">
-        <i class="fas fa-search"></i>
-        <input type="text" id="searchCards" placeholder="Tìm kiếm...">
-      </div>
-      <div class="filter-chips" id="filterChips">
-        <button class="chip active" data-filter="all">Tất cả <span class="num" id="chipAll">0</span></button>
-        <button class="chip" data-filter="due">Đến hạn <span class="num" id="chipDue">0</span></button>
-        <button class="chip" data-filter="starred">⭐ Sao <span class="num" id="chipStar">0</span></button>
-        <button class="chip" data-filter="wrong">⚠ Sai <span class="num" id="chipWrong">0</span></button>
-      </div>
-      <div class="card-list" id="cardList"></div>
-    </div>
-  </aside>
+    <nav class="mobile-tabs" id="mobileTabs" aria-label="Chuyển màn hình trên di động">
+      <button type="button" data-tab="study" class="active">Học ngay</button>
+      <button type="button" data-tab="cards">Danh sách thẻ</button>
+    </nav>
 
-  <main class="main">
-    <div class="study-panel" id="studyPanel"></div>
-  </main>
+    <aside class="sidebar" id="sidebar" aria-label="Quản lý thẻ trong bộ">
+      <div class="sb-section">
+        <div class="sb-title">Thao tác nhanh</div>
+        <div class="quick-actions">
+          <button type="button" class="qa-btn" id="btnImport">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Import
+          </button>
+          <button type="button" class="qa-btn" id="btnExport">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Export
+          </button>
+        </div>
+      </div>
 
-  <div class="mobile-tabs" id="mobileTabs">
-    <button data-tab="study" class="active"><i class="fas fa-graduation-cap"></i> Học</button>
-    <button data-tab="cards"><i class="fas fa-list"></i> Thẻ</button>
+      <div class="sb-section">
+        <div class="sb-title">Thêm thẻ mới</div>
+        <form class="add-card-form" id="addCardForm">
+          <label class="sr-only" for="addFront">Mặt trước</label>
+          <input type="text" class="field-mini" id="addFront" placeholder="Mặt trước (hỗ trợ {{cloze}})">
+          <label class="sr-only" for="addBack">Mặt sau</label>
+          <input type="text" class="field-mini" id="addBack" placeholder="Mặt sau (nghĩa / đáp án)">
+          <button type="submit" class="btn btn-primary btn-block" id="btnAddCard">
+            + Thêm thẻ
+          </button>
+        </form>
+      </div>
+
+      <div class="sb-section sb-cards-section">
+        <div class="sb-title">
+          <span>Danh sách thẻ</span>
+          <span class="count" id="cardCount">0</span>
+        </div>
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <label class="sr-only" for="searchCards">Tìm kiếm thẻ</label>
+          <input type="search" id="searchCards" placeholder="Tìm thẻ... (Ctrl+K)">
+        </div>
+        <div class="filter-chips" id="filterChips">
+          <button type="button" class="chip active" data-filter="all" aria-pressed="true">Tất cả <span class="num" id="chipAll">0</span></button>
+          <button type="button" class="chip" data-filter="due" aria-pressed="false">Đến hạn <span class="num" id="chipDue">0</span></button>
+          <button type="button" class="chip" data-filter="starred" aria-pressed="false">★ Sao <span class="num" id="chipStar">0</span></button>
+          <button type="button" class="chip" data-filter="wrong" aria-pressed="false">⚠ Sai <span class="num" id="chipWrong">0</span></button>
+        </div>
+        <div class="card-list" id="cardList"></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="study-panel" id="studyPanel" tabindex="-1"></div>
+    </main>
   </div>
-</div>
 
-<!-- MODAL: IMPORT -->
-<div class="modal-backdrop" id="importModal">
-  <div class="modal">
-    <div class="modal-head">
-      <h3><i class="fas fa-file-import"></i> Import thẻ</h3>
-      <button class="close" data-close><i class="fas fa-times"></i></button>
-    </div>
-    <div class="form-field">
-      <label>Chọn file (DOCX, TXT, CSV, TSV, JSON)</label>
-      <input type="file" id="importFile" accept=".docx,.txt,.csv,.tsv,.json">
-    </div>
-    <div style="text-align:center;color:var(--text-muted);font-size:.8rem;margin:12px 0">— hoặc dán text —</div>
-    <div class="form-field">
-      <label>Dán nội dung (mỗi dòng: <code>mặt trước | mặt sau</code>)</label>
-      <textarea id="importText" placeholder="apple | quả táo&#10;book | sách&#10;hello - xin chào&#10;cat, con mèo"></textarea>
-    </div>
-    <div id="importPreview" class="import-preview" style="display:none"></div>
-    <div class="modal-actions">
-      <button class="btn" data-close>Hủy</button>
-      <button class="btn btn-primary" id="btnImportConfirm" disabled>
-        <i class="fas fa-check"></i> Import <span id="importCount"></span>
-      </button>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL: EXPORT -->
-<div class="modal-backdrop" id="exportModal">
-  <div class="modal">
-    <div class="modal-head">
-      <h3><i class="fas fa-file-export"></i> Export thẻ</h3>
-      <button class="close" data-close><i class="fas fa-times"></i></button>
-    </div>
-    <p style="font-size:.85rem;color:var(--text-muted);margin-bottom:16px">
-      Export toàn bộ thẻ của bộ đang chọn.
-    </p>
-    <div style="display:grid;gap:10px">
-      <button class="btn btn-primary" data-export="json"><i class="fas fa-code"></i> JSON (đầy đủ SRS)</button>
-      <button class="btn" data-export="csv"><i class="fas fa-table"></i> CSV (front, back)</button>
-      <button class="btn" data-export="txt"><i class="fas fa-file-lines"></i> TXT (front | back)</button>
-
-      <div style="margin: 10px 0; border-top: 1px dashed var(--border); padding-top: 10px;">
-        <div style="font-size:.78rem; font-weight:700; color:var(--text-muted); margin-bottom:6px;">SAO LƯU TOÀN BỘ HỆ THỐNG</div>
-        <button class="btn btn-primary" id="btnExportAllJson" style="width:100%;"><i class="fas fa-database"></i> Sao lưu tất cả bộ thẻ & Tiến độ (Full JSON Backup)</button>
+  <!-- NATIVE DIALOG: IMPORT -->
+  <dialog id="importDialog" class="modal-dialog" closedby="any" aria-labelledby="import-dialog-title">
+    <div class="dialog-inner">
+      <div class="modal-head">
+        <h1 id="import-dialog-title">Import thẻ &amp; Khôi phục</h1>
+        <form method="dialog"><button type="submit" value="close" class="close" aria-label="Đóng">✕</button></form>
       </div>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL: DECKS -->
-<div class="modal-backdrop" id="decksModal">
-  <div class="modal">
-    <div class="modal-head">
-      <h3><i class="fas fa-layer-group"></i> Bộ thẻ</h3>
-      <button class="close" data-close><i class="fas fa-times"></i></button>
-    </div>
-    <div id="decksList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px"></div>
-
-    <!-- Preset Decks Section -->
-    <div style="margin: 12px 0 16px; padding: 12px; background: var(--surface-2); border-radius: 12px; border: 1px dashed var(--border);">
-      <div style="font-size: .8rem; font-weight: 700; color: var(--primary); margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
-        <i class="fas fa-wand-magic-sparkles"></i> Nạp nhanh bộ thẻ mẫu phong phú:
+      <div class="form-field">
+        <label for="importFile">Chọn file (DOCX, TXT, CSV, TSV, JSON hoặc Full Backup)</label>
+        <input type="file" id="importFile" accept=".docx,.txt,.csv,.tsv,.json">
       </div>
-      <div style="display: flex; flex-direction: column; gap: 6px;">
-        <button class="btn btn-outline" style="justify-content: flex-start; font-size: .85rem; padding: 6px 12px;" onclick="loadPresetDeck(0)">
-          <span>🇬🇧 100 Từ Vựng IELTS Cốt Lõi (20 thẻ)</span>
-        </button>
-        <button class="btn btn-outline" style="justify-content: flex-start; font-size: .85rem; padding: 6px 12px;" onclick="loadPresetDeck(1)">
-          <span>💻 Thuật Ngữ Web Dev & IT (15 thẻ)</span>
-        </button>
-        <button class="btn btn-outline" style="justify-content: flex-start; font-size: .85rem; padding: 6px 12px;" onclick="loadPresetDeck(2)">
-          <span>🎯 Thành Ngữ Tiếng Anh Thông Dụng (15 thẻ)</span>
+      <div class="divider-or">— hoặc dán danh sách từ —</div>
+      <div class="form-field">
+        <label for="importText">Mỗi dòng một cặp (hỗ trợ <code>|</code>, Tab, <code>-</code>, <code>:</code>, <code>=</code>, <code>,</code>)</label>
+        <textarea id="importText" placeholder="apple | quả táo&#10;I live in {{Hanoi}} | Thủ đô Việt Nam&#10;hello - xin chào"></textarea>
+      </div>
+      <div id="importPreview" class="import-preview" hidden></div>
+      <div class="modal-actions">
+        <form method="dialog"><button type="submit" value="cancel" class="btn">Hủy</button></form>
+        <button type="button" class="btn btn-primary" id="btnImportConfirm" disabled>
+          Import <span id="importCount"></span>
         </button>
       </div>
     </div>
+  </dialog>
 
-    <div style="display:flex;gap:8px">
-      <input type="text" class="field-mini" id="newDeckName" placeholder="Tên bộ thẻ mới..." style="flex:1">
-      <button class="btn btn-primary" id="btnCreateDeck"><i class="fas fa-plus"></i></button>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL: EDIT CARD -->
-<div class="modal-backdrop" id="editCardModal">
-  <div class="modal">
-    <div class="modal-head">
-      <h3><i class="fas fa-pen"></i> Sửa thẻ</h3>
-      <button class="close" data-close><i class="fas fa-times"></i></button>
-    </div>
-    <div class="form-field">
-      <label>Mặt trước</label>
-      <input type="text" id="editFront">
-    </div>
-    <div class="form-field">
-      <label>Mặt sau</label>
-      <input type="text" id="editBack">
-    </div>
-    <div class="modal-actions">
-      <button class="btn" data-close>Hủy</button>
-      <button class="btn btn-primary" id="btnSaveEdit"><i class="fas fa-check"></i> Lưu</button>
-    </div>
-  </div>
-</div>
-
-<!-- MODAL: STATS -->
-<div class="modal-backdrop" id="statsModal">
-  <div class="modal">
-    <div class="modal-head">
-      <h3><i class="fas fa-chart-simple"></i> Thống kê</h3>
-      <button class="close" data-close><i class="fas fa-times"></i></button>
-    </div>
-    <div id="statsContent"></div>
-  </div>
-</div>
-
-<!-- MODAL: HELP -->
-<div class="modal-backdrop" id="helpModal">
-  <div class="modal">
-    <div class="modal-head">
-      <h3><i class="fas fa-question"></i> Trợ giúp & Cách SRS hoạt động</h3>
-      <button class="close" data-close><i class="fas fa-times"></i></button>
-    </div>
-
-    <h4 style="font-size:.85rem;font-weight:700;color:var(--primary);text-transform:uppercase;margin-bottom:8px">
-      🧠 SRS là gì?
-    </h4>
-    <p style="font-size:.82rem;color:var(--text);line-height:1.6;margin-bottom:14px">
-      SRS (Spaced Repetition System) là phương pháp ôn tập dựa trên khoa học trí nhớ:
-      thẻ khó xuất hiện lại nhanh, thẻ dễ xuất hiện thưa dần.
-      Mỗi thẻ có <strong>lịch ôn riêng</strong> — khi nào "đến hạn" thì mới xuất hiện lại.
-    </p>
-
-    <h4 style="font-size:.85rem;font-weight:700;color:var(--primary);text-transform:uppercase;margin-bottom:8px">
-      📊 3 trạng thái thẻ
-    </h4>
-    <div class="srs-ladder">
-      <div class="srs-step">
-        <span class="n" style="background:linear-gradient(135deg,#0ea5e9,#0284c7)">M</span>
-        <div><strong>Thẻ mới</strong> — chưa học lần nào</div>
-        <span class="arrow">→ Luôn đến hạn</span>
+  <!-- NATIVE DIALOG: EXPORT -->
+  <dialog id="exportDialog" class="modal-dialog modal-dialog-sm" closedby="any" aria-labelledby="export-dialog-title">
+    <div class="dialog-inner">
+      <div class="modal-head">
+        <h1 id="export-dialog-title">Export &amp; Sao lưu</h1>
+        <form method="dialog"><button type="submit" value="close" class="close" aria-label="Đóng">✕</button></form>
       </div>
-      <div class="srs-step">
-        <span class="n" style="background:linear-gradient(135deg,#f59e0b,#d97706)">Đ</span>
-        <div><strong>Đang học</strong> — đã trả lời đúng 1-2 lần</div>
-        <span class="arrow">→ Ôn lại vài ngày tới</span>
-      </div>
-      <div class="srs-step">
-        <span class="n" style="background:linear-gradient(135deg,#10b981,#059669)">T</span>
-        <div><strong>Đã thuộc</strong> — trả lời đúng ≥ 3 lần</div>
-        <span class="arrow">→ Ôn lại vài ngày đến 1 tháng</span>
+      <p class="dialog-sub">Xuất bộ thẻ hiện tại hoặc sao lưu toàn bộ dữ liệu học tập.</p>
+      <div class="export-stack">
+        <button type="button" class="btn btn-primary" data-export="json">JSON bộ thẻ (Giữ nguyên tiến độ FSRS)</button>
+        <button type="button" class="btn" data-export="csv">CSV chuẩn Excel (UTF-8 BOM)</button>
+        <button type="button" class="btn" data-export="txt">TXT thuần (front | back)</button>
+        <div class="backup-divider">
+          <div class="backup-label">SAO LƯU TOÀN BỘ HỆ THỐNG</div>
+          <button type="button" class="btn btn-primary btn-block" id="btnExportAllJson">Sao lưu tất cả bộ thẻ &amp; Tiến độ (Full JSON)</button>
+        </div>
       </div>
     </div>
+  </dialog>
 
-    <h4 style="font-size:.85rem;font-weight:700;color:var(--primary);text-transform:uppercase;margin-bottom:8px;margin-top:14px">
-      🎚 4 mức độ sau khi trả lời
-    </h4>
-    <div class="srs-ladder">
-      <div class="srs-step">
-        <span class="n" style="background:linear-gradient(135deg,#ef4444,#dc2626)">1</span>
-        <div><strong>Again</strong> — quên hoàn toàn</div>
-        <span class="arrow">Quay lại cuối hàng</span>
+  <!-- NATIVE DIALOG: DECKS -->
+  <dialog id="decksDialog" class="modal-dialog" closedby="any" aria-labelledby="decks-dialog-title">
+    <div class="dialog-inner">
+      <div class="modal-head">
+        <h1 id="decks-dialog-title">Quản lý bộ thẻ</h1>
+        <form method="dialog"><button type="submit" value="close" class="close" aria-label="Đóng">✕</button></form>
       </div>
-      <div class="srs-step">
-        <span class="n" style="background:linear-gradient(135deg,#f59e0b,#d97706)">2</span>
-        <div><strong>Hard</strong> — nhớ chật vật</div>
-        <span class="arrow">Khoảng cách ×1.3</span>
+      <div id="decksList" class="decks-list"></div>
+
+      <div class="preset-box">
+        <div class="preset-title">Nạp nhanh bộ thẻ mẫu:</div>
+        <div class="preset-stack">
+          <button type="button" class="btn btn-preset" data-preset="0">🇬🇧 Từ Vựng IELTS Cốt Lõi (20 thẻ)</button>
+          <button type="button" class="btn btn-preset" data-preset="1">💻 Thuật Ngữ Web Dev &amp; IT (15 thẻ)</button>
+          <button type="button" class="btn btn-preset" data-preset="2">🎯 Thành Ngữ Tiếng Anh Phổ Biến (15 thẻ)</button>
+        </div>
       </div>
-      <div class="srs-step">
-        <span class="n" style="background:linear-gradient(135deg,#10b981,#059669)">3</span>
-        <div><strong>Good</strong> — nhớ bình thường</div>
-        <span class="arrow">Khoảng cách ×1.8</span>
+
+      <form id="createDeckForm" class="create-deck-row">
+        <label class="sr-only" for="newDeckName">Tên bộ thẻ mới</label>
+        <input type="text" class="field-mini" id="newDeckName" placeholder="Tên bộ thẻ mới...">
+        <button type="submit" class="btn btn-primary" id="btnCreateDeck">Tạo bộ</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- NATIVE DIALOG: EDIT CARD -->
+  <dialog id="editCardDialog" class="modal-dialog modal-dialog-sm" closedby="any" aria-labelledby="edit-card-title">
+    <form id="editCardForm" class="dialog-inner">
+      <div class="modal-head">
+        <h1 id="edit-card-title">Chỉnh sửa thẻ</h1>
+        <button type="button" class="close" id="btnCloseEdit" aria-label="Đóng">✕</button>
       </div>
-      <div class="srs-step">
-        <span class="n" style="background:linear-gradient(135deg,#0ea5e9,#0284c7)">4</span>
-        <div><strong>Easy</strong> — quá dễ</div>
-        <span class="arrow">Khoảng cách ×2.3</span>
+      <div class="form-field">
+        <label for="editFront">Mặt trước (hỗ trợ <code>{{từ cần điền}}</code>)</label>
+        <input type="text" id="editFront" required>
+      </div>
+      <div class="form-field">
+        <label for="editBack">Mặt sau</label>
+        <input type="text" id="editBack" required>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="btnCancelEdit">Hủy</button>
+        <button type="submit" class="btn btn-primary" id="btnSaveEdit">Lưu thay đổi</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- NATIVE DIALOG: RENAME DECK -->
+  <dialog id="renameDialog" class="modal-dialog modal-dialog-sm" closedby="any" aria-labelledby="rename-dialog-title">
+    <form method="dialog" id="renameDeckForm" class="dialog-inner">
+      <div class="modal-head">
+        <h1 id="rename-dialog-title">Đổi tên bộ thẻ</h1>
+        <button type="submit" value="cancel" class="close" formnovalidate aria-label="Đóng">✕</button>
+      </div>
+      <div class="form-field">
+        <label for="renameDeckInput">Tên mới</label>
+        <input type="text" id="renameDeckInput" required>
+      </div>
+      <div class="modal-actions">
+        <button type="submit" value="cancel" class="btn" formnovalidate>Hủy</button>
+        <button type="submit" value="save" class="btn btn-primary">Lưu tên</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- NATIVE DIALOG: STATS -->
+  <dialog id="statsDialog" class="modal-dialog" closedby="any" aria-labelledby="stats-dialog-title">
+    <div class="dialog-inner">
+      <div class="modal-head">
+        <h1 id="stats-dialog-title">Thống kê &amp; Bản đồ ôn tập</h1>
+        <form method="dialog"><button type="submit" value="close" class="close" aria-label="Đóng">✕</button></form>
+      </div>
+      <div id="statsContent"></div>
+    </div>
+  </dialog>
+
+  <!-- NATIVE DIALOG: HELP -->
+  <dialog id="helpDialog" class="modal-dialog" closedby="any" aria-labelledby="help-dialog-title">
+    <div class="dialog-inner">
+      <div class="modal-head">
+        <h1 id="help-dialog-title">Hướng dẫn &amp; Phím tắt</h1>
+        <form method="dialog"><button type="submit" value="close" class="close" aria-label="Đóng">✕</button></form>
+      </div>
+      <div class="help-section">
+        <h2>Thuật toán FSRS-5 là gì?</h2>
+        <p>FSRS-5 (Free Spaced Repetition Scheduler) tính toán <strong>Độ ổn định trí nhớ (Stability)</strong> và <strong>Độ khó (Difficulty)</strong> riêng cho từng thẻ để hẹn ngày ôn lại tối ưu (từ vài giờ tới 365 ngày).</p>
+      </div>
+      <div class="help-section">
+        <h2>4 mức độ đánh giá</h2>
+        <ul class="help-list">
+          <li><strong>1 · Again:</strong> Quên hẳn — học lại ở cuối phiên.</li>
+          <li><strong>2 · Hard:</strong> Nhớ khó khăn — rút ngắn nhịp giãn lịch.</li>
+          <li><strong>3 · Good:</strong> Nhớ tự nhiên — giãn lịch chuẩn FSRS (mục tiêu 90%).</li>
+          <li><strong>4 · Easy:</strong> Quá dễ — tăng vọt độ ổn định.</li>
+        </ul>
+      </div>
+      <div class="help-section">
+        <h2>Mẹo Điền chỗ trống (Cloze)</h2>
+        <p>Gõ <code>{{từ khóa}}</code> ở Mặt trước, ví dụ: <code>Thủ đô Việt Nam là {{Hà Nội}}</code> để biến thẻ thành bài tập điền khuyết!</p>
+      </div>
+      <div class="help-section">
+        <h2>Phím tắt nhanh</h2>
+        <table class="kbd-table">
+          <tr><td><kbd>Space</kbd></td><td>Lật thẻ (chế độ Lật 3D)</td></tr>
+          <tr><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></td><td>Chọn A/B/C/D hoặc đánh giá Again/Hard/Good/Easy</td></tr>
+          <tr><td><kbd>Enter</kbd></td><td>Gửi đáp án / Đánh giá Good để qua thẻ tiếp</td></tr>
+          <tr><td><kbd>S</kbd></td><td>Gắn hoặc bỏ sao thẻ đang học</td></tr>
+          <tr><td><kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>Nhảy tới ô tìm kiếm thẻ</td></tr>
+          <tr><td><kbd>?</kbd></td><td>Mở bảng hướng dẫn này</td></tr>
+        </table>
       </div>
     </div>
-    <p style="font-size:.75rem;color:var(--text-muted);margin-top:8px;font-style:italic">
-      ⏱ Khoảng cách tối đa: 30 ngày. Sau đó thẻ vẫn được ôn lại mỗi tháng để duy trì trí nhớ.
-    </p>
+  </dialog>
 
-    <h4 style="font-size:.85rem;font-weight:700;color:var(--primary);text-transform:uppercase;margin-bottom:8px;margin-top:14px">
-      ⌨️ Phím tắt
-    </h4>
-    <table class="kbd-table">
-      <tr><td><kbd>Space</kbd></td><td>Lật thẻ (mode Flip)</td></tr>
-      <tr><td><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd></td><td>Chọn A/B/C/D (trước khi TL)<br>Again/Hard/Good/Easy (sau khi TL)</td></tr>
-      <tr><td><kbd>Enter</kbd></td><td>Gửi đáp án / Câu tiếp</td></tr>
-      <tr><td><kbd>S</kbd></td><td>Gắn/bỏ sao thẻ hiện tại</td></tr>
-      <tr><td><kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>Focus tìm kiếm</td></tr>
-      <tr><td><kbd>?</kbd></td><td>Mở trợ giúp này</td></tr>
-    </table>
-  </div>
-</div>
+  <!-- NATIVE DIALOG: CONFIRM ACTION -->
+  <dialog id="confirmDialog" class="modal-dialog modal-dialog-sm" closedby="any" aria-labelledby="confirm-dialog-title">
+    <div class="dialog-inner">
+      <div class="modal-head">
+        <h1 id="confirm-dialog-title">Xác nhận</h1>
+      </div>
+      <p class="dialog-sub" id="confirmDialogMsg"></p>
+      <form method="dialog" class="modal-actions">
+        <button type="submit" value="cancel" class="btn" autofocus>Hủy bỏ</button>
+        <button type="submit" value="confirm" class="btn btn-danger">Xác nhận</button>
+      </form>
+    </div>
+  </dialog>
 
-<div class="toast-wrap" id="toastWrap"></div>
+  <div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="true"></div>
 
-
-  <!-- Modular Scripts -->
-  <script src="js/srs-engine.js"></script>
-  <script src="js/deck-manager.js"></script>
-  <script src="js/study-session.js"></script>
-  <script src="js/app.js"></script>
+  <!-- Modular Deferred Scripts (Zero ES modules -> 100% file:/// + GitHub Pages safe) -->
+  <script defer src="js/srs-engine.js"></script>
+  <script defer src="js/import-export.js"></script>
+  <script defer src="js/deck-manager.js"></script>
+  <script defer src="js/match-mode.js"></script>
+  <script defer src="js/study-session.js"></script>
+  <script defer src="js/app.js"></script>
 </body>
 </html>
